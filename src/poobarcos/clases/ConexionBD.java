@@ -9,8 +9,8 @@ public class ConexionBD {
 
     private static final String URL = "jdbc:mysql://localhost:3306/poobarcos?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone="
             + TimeZone.getDefault().getID();
-    private static final String USUARIO = "root";
-    private static final String CONTRASENA = "sierra117";
+    private static final String USUARIO = "user1";
+    private static final String CONTRASENA = "1234";
 
     static {
         try {
