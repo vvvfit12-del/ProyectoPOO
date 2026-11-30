@@ -2,6 +2,7 @@ package poobarcos.pojos;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import poobarcos.clases.Validar;
 
 public class ZonaPesca {
@@ -82,6 +83,26 @@ public class ZonaPesca {
 
     public void setEspecies(List<EspeciePez> especies) {
         this.especies = especies != null ? especies : new ArrayList<>();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof ZonaPesca)) {
+            return false;
+        }
+        ZonaPesca other = (ZonaPesca) obj;
+        if (this.claveGeolocalizacion != null && other.claveGeolocalizacion != null) {
+            return Objects.equals(this.claveGeolocalizacion, other.claveGeolocalizacion);
+        }
+        return false;
+    }
+
+    @Override
+    public int hashCode() {
+        return claveGeolocalizacion != null ? Objects.hash(claveGeolocalizacion) : System.identityHashCode(this);
     }
 
     @Override

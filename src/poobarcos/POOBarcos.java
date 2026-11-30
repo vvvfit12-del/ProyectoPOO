@@ -1,11 +1,11 @@
 package poobarcos;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Scanner;
+import poobarcos.clases.ConexionBD;
 import poobarcos.clases.GestorBarcos;
 import poobarcos.clases.GestorPuertos;
 import poobarcos.clases.GestorTransacciones;
@@ -33,6 +33,10 @@ public class POOBarcos {
     private static final GestorTransacciones gestorTransacciones = new GestorTransacciones();
 
     public static void main(String[] args) {
+        if (!ConexionBD.probarConexion()) {
+            System.out.println("No se pudo conectar a la base de datos poobarcos.");
+            return;
+        }
         inicializarUsuarios();
         boolean continuar = true;
         while (continuar) {
@@ -45,15 +49,13 @@ public class POOBarcos {
     }
 
     private static void inicializarUsuarios() {
-        List<Usuario> usuarios = new ArrayList<>();
-        usuarios.add(new Usuario(1, "admin", "1234"));
-        inicioSesion.setUsuarios(usuarios);
+        inicioSesion.cargarUsuariosDesdeBD();
     }
 
     private static boolean autenticarUsuario() {
         while (inicioSesion.getUsuarioActual() == null) {
             System.out.println("\n=== INICIO DE SESION ===");
-            System.out.println("Usuario de prueba: admin / 1234 (escribe 0 para salir)");
+            System.out.println("Ingresa tus credenciales (escribe 0 para salir)");
             System.out.print("Usuario: ");
             String nombre = leer.nextLine().trim();
             if ("0".equals(nombre)) {
@@ -238,8 +240,11 @@ public class POOBarcos {
             return;
         }
         BarcoPesquero pesquero = (BarcoPesquero) barco;
-        pesquero.agregarZonaPesca(zona);
-        System.out.println("Zona de pesca agregada al barco pesquero.");
+        if (gestorBarcos.asignarZonaPesca(pesquero, zona)) {
+            System.out.println("Zona de pesca agregada al barco pesquero.");
+        } else {
+            System.out.println("No se pudo asignar la zona de pesca.");
+        }
     }
 
     private static void agregarEspecieABarcoPesquero() {
@@ -252,8 +257,11 @@ public class POOBarcos {
         String nombreEspecie = leerTexto("Nombre de la especie de pez: ");
         EspeciePez especie = new EspeciePez(nombreEspecie);
         BarcoPesquero pesquero = (BarcoPesquero) barco;
-        pesquero.getEspecies().add(especie);
-        System.out.println("Especie agregada al barco pesquero: " + especie);
+        if (gestorBarcos.agregarEspecie(pesquero, especie)) {
+            System.out.println("Especie agregada al barco pesquero: " + especie);
+        } else {
+            System.out.println("No se pudo agregar la especie al barco pesquero.");
+        }
     }
 
     private static void menuPuertos() {
@@ -369,12 +377,10 @@ public class POOBarcos {
         LocalDateTime entrada = LocalDateTime.now();
         LocalDateTime salida = entrada.plusHours(horasEstancia);
         Atraco atraco = new Atraco(barco, entrada, salida);
-        int antes = puerto.getAtracos().size();
-        puerto.registrarAtraco(atraco);
-        if (puerto.getAtracos().size() > antes) {
+        if (gestorPuertos.registrarAtraco(puerto, atraco)) {
             System.out.println("Atraco registrado: " + atraco);
         } else {
-            System.out.println("No se pudo registrar el atraco (capacidad simultanea del puerto llena).");
+            System.out.println("No se pudo registrar el atraco (capacidad simultanea del puerto llena o error en BD).");
         }
     }
 
@@ -506,8 +512,11 @@ public class POOBarcos {
         }
         String nombreEspecie = leerTexto("Nombre de la especie de pez: ");
         EspeciePez especie = new EspeciePez(nombreEspecie);
-        zona.getEspecies().add(especie);
-        System.out.println("Especie agregada a la zona: " + especie);
+        if (gestorZonasPesca.agregarEspecie(zona, especie)) {
+            System.out.println("Especie agregada a la zona: " + especie);
+        } else {
+            System.out.println("No se pudo agregar la especie a la zona.");
+        }
     }
 
     private static void menuTransacciones() {
